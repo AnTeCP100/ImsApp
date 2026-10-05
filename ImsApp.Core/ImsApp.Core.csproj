@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0-windows</TargetFramework>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <RootNamespace>ImsApp.Core</RootNamespace>
+        <AssemblyName>ImsApp.Core</AssemblyName>
+
+        <!-- Required: tinyWRAP.dll and everything it depends on are x86 native DLLs -->
+        <PlatformTarget>x86</PlatformTarget>
+
+        <!-- The SWIG-generated binding uses a lot of obsolete syntax; silence the noise -->
+        <NoWarn>$(NoWarn);CS0114;CS0108;CS0618;CS0169;CS0649</NoWarn>
+    </PropertyGroup>
+
+    <!-- doubango native output directory. Switch Debug / Release by editing the
+         default below. It is a build-time property, so a launchSettings.json
+         environment variable has no effect.
+
+         Release: for deployment. Needs only the ordinary VC++ redistributable (x86).
+         Debug  : for local debugging. Full PDBs and INFO-level doubango logs.
+
+         Do NOT deploy the Debug native DLLs. They depend on the debug CRT
+         (VCRUNTIME140D.dll / MSVCP140D.dll / ucrtbased.dll), which is not
+         redistributable, and on a machine without Visual Studio they fail to load as
+         "The type initializer for 'tinyWRAP.tinyWRAPPINVOKE' threw an exception".
+
+         Build the matching configuration with doubango\bindings\csharp\tinyWRAP.sln
+         first, or CheckDoubangoBin below stops the build. -->
+    <PropertyGroup>
+        <DoubangoConfig Condition="'$(DoubangoConfig)' == ''">Release</DoubangoConfig>
+        <DoubangoBin>$(MSBuildThisFileDirectory)..\doubango\bindings\csharp\$(DoubangoConfig)\</DoubangoBin>
+
+        <!-- Sub-directory of the output directory that holds the native DLLs.
+             Change this and NativeSearchPath.cs's NativeDirName has to change too. -->
+        <DoubangoNativeDir>native</DoubangoNativeDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    </ItemGroup>
+
+    <!-- doubango's C# binding (already generated and committed, 90 files) -->
+    <ItemGroup>
+        <Compile Include="..\doubango\bindings\csharp\*.cs">
+            <Link>Doubango\%(Filename)%(Extension)</Link>
+        </Compile>
+    </ItemGroup>
+
+    <!-- The 15 native DLLs travel with the assembly so a referencing exe gets them
+         too. NativeSearchPath's ModuleInitializer adds native\ to the DLL search path
+         before the first P/Invoke. -->
+    <ItemGroup>
+        <None Include="$(DoubangoBin)*.dll">
+            <Link>$(DoubangoNativeDir)\%(Filename)%(Extension)</Link>
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+    <Target Name="CheckDoubangoBin" BeforeTargets="Build">
+        <Error Condition="!Exists('$(DoubangoBin)tinyWRAP.dll')"
+               Text="$(DoubangoBin)tinyWRAP.dll not found -- build $(DoubangoConfig)|Win32 with doubango\bindings\csharp\tinyWRAP.sln first" />
+    </Target>
+
+</Project>

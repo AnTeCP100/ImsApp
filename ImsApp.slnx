@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ImsApp.Core/ImsApp.Core.csproj" />
+  <Project Path="ImsApp.RegTest/ImsApp.RegTest.csproj" />
+  <Project Path="ImsApp/ImsApp.csproj" />
+</Solution>

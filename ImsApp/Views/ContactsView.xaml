@@ -1,0 +1,118 @@
+<UserControl x:Class="ImsApp.Views.ContactsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="660">
+
+    <UserControl.Resources>
+        <Style TargetType="TextBlock" x:Key="SectionTitle">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#498FD7"/>
+            <Setter Property="Margin" Value="2,0,0,6"/>
+        </Style>
+
+        <!-- List item: caption, number, last message, time -->
+        <DataTemplate x:Key="ContactItem">
+            <Border Background="Transparent" Padding="8,6" CornerRadius="3">
+                <!-- On the item rather than the ListBox, or ListBoxItem handles the event first -->
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftDoubleClick"
+                                  Command="{Binding DataContext.OpenCommand,
+                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding}"/>
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Caption}" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SubCaption}" FontSize="11" Foreground="#999" Margin="8,1,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LastMessage}" FontSize="11" Foreground="#888"
+                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <!-- The unread dot was removed in favour of raising the conversation window on
+                         an incoming message or call. Contact.Unread is kept for a possible taskbar
+                         badge later. -->
+
+                    <TextBlock Grid.Column="2" Text="{Binding LastActivityText}" FontSize="10" Foreground="#AAA"
+                               VerticalAlignment="Center" MinWidth="62" TextAlignment="Right"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <Style TargetType="ListBox" x:Key="ContactList">
+            <Setter Property="BorderBrush" Value="#DDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="ItemTemplate" Value="{StaticResource ContactItem}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Add a contact, or start a conversation directly -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Padding="6,5" VerticalContentAlignment="Center"
+                     Text="{Binding NewNumber, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding AddCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="開始對話" Padding="16,5" Margin="8,0,0,0"
+                    Command="{Binding AddCommand}"
+                    Background="#498FD7" Foreground="White" FontWeight="Bold"/>
+        </Grid>
+
+        <!-- Favourites -->
+        <TextBlock Grid.Row="1" Text="常用" Style="{StaticResource SectionTitle}"/>
+        <ListBox Grid.Row="2" Style="{StaticResource ContactList}"
+                 ItemsSource="{Binding Favorites}" MinHeight="90">
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="開啟對話" Command="{Binding OpenCommand}" CommandParameter="{Binding Favorites/}"/>
+                    <MenuItem Header="取消釘選" Command="{Binding ToggleFavoriteCommand}" CommandParameter="{Binding Favorites/}"/>
+                    <Separator/>
+                    <MenuItem Header="刪除" Command="{Binding RemoveCommand}" CommandParameter="{Binding Favorites/}"/>
+                </ContextMenu>
+            </ListBox.ContextMenu>
+        </ListBox>
+
+        <!-- History -->
+        <TextBlock Grid.Row="3" Text="紀錄" Style="{StaticResource SectionTitle}" Margin="2,14,0,6"/>
+        <ListBox Grid.Row="4" Style="{StaticResource ContactList}"
+                 ItemsSource="{Binding Recent}">
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="開啟對話" Command="{Binding OpenCommand}" CommandParameter="{Binding Recent/}"/>
+                    <MenuItem Header="釘選到常用" Command="{Binding ToggleFavoriteCommand}" CommandParameter="{Binding Recent/}"/>
+                    <Separator/>
+                    <MenuItem Header="刪除" Command="{Binding RemoveCommand}" CommandParameter="{Binding Recent/}"/>
+                </ContextMenu>
+            </ListBox.ContextMenu>
+        </ListBox>
+    </Grid>
+</UserControl>

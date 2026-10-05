@@ -1,0 +1,3 @@
+[submodule "doubango"]
+	path = doubango
+	url = https://github.com/AnTeCP100/doubango.git

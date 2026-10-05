@@ -1,0 +1,151 @@
+<UserControl x:Class="ImsApp.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="660">
+
+    <UserControl.Resources>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Foreground" Value="#444"/>
+        </Style>
+        <Style TargetType="TextBox" x:Key="Field">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Hint">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderBrush" Value="#DDD"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <GroupBox Header="網路">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="128"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="IP 版本" Style="{StaticResource Label}"/>
+                        <ComboBox  Grid.Row="0" Grid.Column="1" Margin="0,3" Padding="6,4" HorizontalAlignment="Left" Width="120"
+                                   ItemsSource="{Binding IpVersionOptions}" SelectedItem="{Binding IpVersion}"/>
+
+                        <TextBlock Grid.Row="1" Text="P-CSCF IPv4 位址" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}"
+                                   Text="{Binding PcscfHostV4, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="2" Text="P-CSCF IPv6 位址" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Field}"
+                                   Text="{Binding PcscfHostV6, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="3" Text="P-CSCF 埠" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="3" Grid.Column="1" Style="{StaticResource Field}" HorizontalAlignment="Left" Width="120"
+                                   Text="{Binding PcscfPort, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="4" Text="傳輸協定" Style="{StaticResource Label}"/>
+                        <ComboBox  Grid.Row="4" Grid.Column="1" Margin="0,3" Padding="6,4" HorizontalAlignment="Left" Width="120"
+                                   ItemsSource="{Binding TransportOptions}" SelectedItem="{Binding Transport}"/>
+
+                        <TextBlock Grid.Row="5" Text="本機來源位址" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="5" Grid.Column="1" Style="{StaticResource Field}"
+                                   Text="{Binding LocalIp, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button    Grid.Row="5" Grid.Column="2" Content="自動偵測" Margin="8,3,0,3" Padding="12,4"
+                                   Command="{Binding DetectLocalIpCommand}"/>
+
+                        <TextBlock Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}"
+                                   Text="多網卡環境務必指定：若挑到與 P-CSCF 不同網段的位址，REGISTER 將一直重送直到逾時。&#x0a;連線時只使用與 IP 版本相符的那一個 P-CSCF 位址&#x0a;切換 IP 版本時本機來源位址會自動重新偵測，需重新登入才會生效。"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="安全性 (IMS-AKA)">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="128"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="AMF" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="0" Grid.Column="1" Style="{StaticResource Field}" FontFamily="Consolas"
+                                   HorizontalAlignment="Left" Width="180"
+                                   Text="{Binding Amf, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="1" Text="OP" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="1" Grid.Column="1" Style="{StaticResource Field}" FontFamily="Consolas"
+                                   Text="{Binding OperatorId, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Hint}"
+                                   Text="此處填的是 OP（營運商層級的常數），不是每個用戶各自的 OPc — 兩者不可互換，OPc 由用戶端依 K 自行推導。AMF 必須與 HSS 送出的值完全一致，否則認證會在比對階段就失敗。"/>
+
+                        <CheckBox  Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Content="啟用 IPSec 安全協商"
+                                   IsChecked="{Binding IpsecSecAgree}"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="簡訊 (SMS over IMS)">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="128"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="SMSC 位址" Style="{StaticResource Label}"/>
+                        <TextBox   Grid.Row="0" Grid.Column="1" Style="{StaticResource Field}"
+                                   Text="{Binding Smsc, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Hint}"
+                                   Text="簡訊中心（IP-SM-GW）的位址，對應伺服器端的 /etc/config/smsc_number。送出簡訊時，內容會依 3GPP TS 24.341 包成 RP-DATA 交給它轉發，因此此欄未填或格式錯誤將無法送出簡訊。可填 tel: 或 sip: 形式。"/>
+                    </Grid>
+                </GroupBox>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <TextBlock Text="{Binding Hint}" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                       HorizontalAlignment="Left" Foreground="#498FD7"/>
+            <Button Content="還原預設值" Padding="18,7" HorizontalAlignment="Right"
+                    Command="{Binding ResetCommand}"/>
+        </Grid>
+    </Grid>
+</UserControl>

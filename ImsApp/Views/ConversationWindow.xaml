@@ -1,0 +1,260 @@
+﻿<Window x:Class="ImsApp.Views.ConversationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="{Binding Title}" Height="560" Width="440"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Enter" Modifiers="Ctrl" Command="{Binding SendCommand}"/>
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Call bar, shown only while a call is in progress -->
+        <Border Grid.Row="0" Background="#EAF4FF" BorderBrush="#B9D8F5" BorderThickness="1"
+                CornerRadius="3" Padding="10,7" Margin="0,0,0,8"
+                Visibility="{Binding IsCallBarVisible, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding CallDetail}" FontWeight="Bold" Foreground="#1F6FB2"/>
+                        <TextBlock Text="{Binding DurationText}" Margin="10,0,0,0"
+                                   FontFamily="Consolas" Foreground="#1F6FB2"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <!-- Answer appears only for an incoming call -->
+                    <Button Content="接聽" Padding="14,5" Margin="0,0,6,0"
+                            Command="{Binding AcceptCommand}"
+                            Background="#3BA55D" Foreground="White" FontWeight="Bold">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Phase}" Value="Incoming">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <ToggleButton Padding="12,5" Margin="0,0,6,0" IsChecked="{Binding IsMuted, Mode=OneWay}"
+                                  Command="{Binding MuteCommand}" Content="靜音"/>
+
+                    <ToggleButton Padding="12,5" Margin="0,0,6,0" IsChecked="{Binding IsHeld, Mode=OneWay}"
+                                  Command="{Binding HoldCommand}" Content="保留"/>
+
+                    <Button Content="掛斷" Padding="14,5" Command="{Binding HangUpCommand}"
+                            Background="#D9534F" Foreground="White" FontWeight="Bold"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Local test mode notice -->
+        <Border Grid.Row="1" Background="#FFF6E5" BorderBrush="#F0D9A8" BorderThickness="1"
+                CornerRadius="3" Padding="8,5" Margin="0,0,0,8">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLocalMode}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding ModeText}" FontSize="11" Foreground="#8A6D3B" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Microphone warning. Red rather than the local-mode yellow: this one blocks
+             a feature rather than merely informing, and the two can appear together.
+             Without a recording device the call dies on connect with nothing on either
+             side to explain it, so say so up front. -->
+        <Border Grid.Row="2" Background="#FDECEA" BorderBrush="#F1B0AB" BorderThickness="1"
+                CornerRadius="3" Padding="8,5" Margin="0,0,0,8">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasMicrophone}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="無法偵測麥克風，禁止通話" FontSize="11" FontWeight="Bold"
+                       Foreground="#C0392B" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Message thread -->
+        <Border Grid.Row="3" BorderBrush="#DDD" BorderThickness="1" CornerRadius="3" Background="#FAFAFA">
+            <ScrollViewer x:Name="MessageScroll" VerticalScrollBarVisibility="Auto" Padding="8">
+                <ItemsControl ItemsSource="{Binding Contact.Messages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <!-- Call record: one centred grey line, clearly apart from the message
+                                     bubbles. The trigger comes after IsOutgoing so it can override the
+                                     bubble style. -->
+                                <Border CornerRadius="8" Padding="10,6" MaxWidth="300">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <!-- Incoming: left, white -->
+                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                            <Setter Property="Background" Value="White"/>
+                                            <Setter Property="BorderBrush" Value="#E3E3E3"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Style.Triggers>
+                                                <!-- Outgoing: right, blue -->
+                                                <DataTrigger Binding="{Binding IsOutgoing}" Value="True">
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    <Setter Property="Background" Value="#498FD7"/>
+                                                    <Setter Property="BorderBrush" Value="#498FD7"/>
+                                                </DataTrigger>
+                                                <!-- Call record: not a side of the conversation, so centred with no bubble -->
+                                                <DataTrigger Binding="{Binding IsCall}" Value="True">
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderThickness" Value="0"/>
+                                                    <Setter Property="MaxWidth" Value="360"/>
+                                                    <Setter Property="Padding" Value="0,2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#222"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOutgoing}" Value="True">
+                                                            <Setter Property="Foreground" Value="White"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsCall}" Value="True">
+                                                            <Setter Property="Foreground" Value="#8A8A8A"/>
+                                                            <Setter Property="FontSize" Value="11"/>
+                                                            <Setter Property="TextAlignment" Value="Center"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <TextBlock Text="{Binding TimeText}" FontSize="10" Opacity="0.65"/>
+                                            <TextBlock Text="{Binding StateText}" FontSize="10" Opacity="0.65" Margin="6,0,0,0"/>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="TextBlock.Foreground" Value="#666"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOutgoing}" Value="True">
+                                                            <Setter Property="TextBlock.Foreground" Value="White"/>
+                                                        </DataTrigger>
+                                                        <!-- Call record shows a centred time only, no delivery state -->
+                                                        <DataTrigger Binding="{Binding IsCall}" Value="True">
+                                                            <Setter Property="TextBlock.Foreground" Value="#AAA"/>
+                                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                            <Setter Property="Margin" Value="0,1,0,0"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="4" Margin="2,6,2,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="{Binding Hint}" FontSize="11" Foreground="#C0392B"
+                       TextWrapping="Wrap"/>
+
+            <!-- Character count. One SMS holds 140 octets, i.e. 160 ASCII characters or 70
+                 non-ASCII ones. Over the limit this turns red and disables send, because the
+                 sending side does not segment and would truncate. -->
+            <TextBlock Grid.Column="1" Text="{Binding LengthText}" FontSize="11"
+                       VerticalAlignment="Center" Margin="10,0,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="#999"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOverLength}" Value="True">
+                                <Setter Property="Foreground" Value="#C0392B"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <!-- Input area -->
+        <Grid Grid.Row="5" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- AcceptsReturn stays True so Shift+Enter inserts a newline; a bare Enter is
+                 intercepted in PreviewKeyDown and sends instead. -->
+            <TextBox Grid.Column="0" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     MinHeight="56" MaxHeight="110" Padding="6,5"
+                     PreviewKeyDown="Draft_PreviewKeyDown"/>
+
+            <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Bottom">
+                <!-- The button is disabled without a microphone, so the tooltip has to say why;
+                     otherwise all the user sees is a dead grey button. -->
+                <Button Content="撥號" Padding="16,6" Margin="0,0,0,6"
+                        Command="{Binding CallCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="ToolTip" Value="以語音通話撥給此聯絡人"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasMicrophone}" Value="False">
+                                    <Setter Property="ToolTip" Value="{Binding CallBlockedReason}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="傳送" Padding="16,6" Command="{Binding SendCommand}"
+                        Background="#498FD7" Foreground="White" FontWeight="Bold"
+                        ToolTip="Enter 送出，Shift + Enter 換行"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

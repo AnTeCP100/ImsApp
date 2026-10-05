@@ -1,0 +1,110 @@
+# =====================================================================
+# ImsApp .gitignore
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Third-party / external trees
+# ---------------------------------------------------------------------
+
+# Boghe: the original reference client. ImsApp only borrowed a few source
+# files (ContentType.cs, MediaType.cs, ...), which already live in
+# ImsApp.Core. Nothing in the solution references this folder.
+/boghe/
+
+# IMS server (OpenIMSCore based). Has its own SVN working copy (.svn) and
+# is 500+ MB; manage it separately.
+/Ims_server/
+
+# doubango is NOT ignored: it is a git submodule pointing at the fork
+# https://github.com/AnTeCP100/doubango (local changes on master).
+# Clone with: git clone --recursive <ImsApp-url>
+
+# ---------------------------------------------------------------------
+# 2. Build output (all projects)
+# ---------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebugPublic/
+[Rr]elease[Ss]/
+x86/
+x64/
+[Ll]og/
+publish/
+*.pdb
+*.ilk
+*.exp
+
+# ---------------------------------------------------------------------
+# 3. Visual Studio / IDE
+# ---------------------------------------------------------------------
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+.vscode/
+.idea/
+*.DotSettings.user
+
+# ---------------------------------------------------------------------
+# 4. Tests
+# ---------------------------------------------------------------------
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+
+# ---------------------------------------------------------------------
+# 5. NuGet
+# ---------------------------------------------------------------------
+*.nupkg
+*.snupkg
+packages/
+!**/[Pp]ackages/build/
+
+# ---------------------------------------------------------------------
+# 6. Python (tools/)
+# ---------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------------
+# 7. Backup files (manual *.bak-YYMMDD-HHMMSS snapshots, merge leftovers)
+# ---------------------------------------------------------------------
+*.bak
+*.bak-*
+*.bak[0-9]*
+*.orig
+*.tmp
+*~
+
+# ---------------------------------------------------------------------
+# 8. Runtime logs and packet captures
+#    (may contain IMSI/IMPU, AKA nonces and phone numbers)
+# ---------------------------------------------------------------------
+/ErrorLog/
+logs/
+*.log
+*.pcap
+*.pcapng
+
+# ---------------------------------------------------------------------
+# 9. OS files
+# ---------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------------------------------------------------------------------
+# 10. Local-only working notes (kept on this machine, not shared)
+# ---------------------------------------------------------------------
+/Document/更動清單.md
+/Document/待做事項.md

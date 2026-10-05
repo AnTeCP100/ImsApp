@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ImsApp": {
+      "commandName": "Project",
+      "debugEngines": "managed,native"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+﻿<Window x:Class="ImsApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ImsApp"
+        xmlns:views="clr-namespace:ImsApp.Views"
+        mc:Ignorable="d"
+        Title="ImsApp — VoLTE Client" Height="600" Width="700"
+        xmlns:prism="http://prismlibrary.com/">
+
+    <Grid Margin="16,12,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Global registration status bar ────────────────────────
+             Outside the TabControl, so it is visible from every tab. -->
+        <Border Grid.Row="0" CornerRadius="3" Padding="10,5" Margin="0,0,0,10" Background="#F5F8FC"
+                BorderBrush="#D6E4F5" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <!-- grey = unregistered, green = healthy, orange = busy, red = registered but unreachable -->
+                            <Setter Property="Fill" Value="#BBB"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRegistered}" Value="True">
+                                    <Setter Property="Fill" Value="#3BA55D"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Fill" Value="#E8A33D"/>
+                                </DataTrigger>
+                                <!-- Last, so an unreachable heartbeat overrides the green above -->
+                                <DataTrigger Binding="{Binding IsServerReachable}" Value="False">
+                                    <Setter Property="Fill" Value="#D9534F"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+
+                <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                <TextBlock Grid.Column="2" Text="{Binding StatusDetail}" FontSize="11" Foreground="#888"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding StatusDetail}"/>
+
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Style="{StaticResource TabControl.Style.TopTabStripPlacement}"
+                    SelectedIndex="{Binding SelectedTabIndex}">
+
+            <TabItem Header="帳號" Style="{StaticResource TabItem.Style.TopTabStripPlacement}">
+                <views:AccountView/>
+            </TabItem>
+
+            <TabItem Header="聯絡人" Style="{StaticResource TabItem.Style.TopTabStripPlacement}">
+                <views:ContactsView/>
+            </TabItem>
+
+            <TabItem Header="設定" Style="{StaticResource TabItem.Style.TopTabStripPlacement}">
+                <views:SettingsView/>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>
